@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome Mayuri Dear</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 185vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #fff5f7 0%, #ffffff 50%, #f3e5f5 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Phone-only notice overlay */
+    .phone-blocker {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #fff0f5 0%, #fce4ec 50%, #f3e5f5 100%);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    body.is-phone .phone-blocker {
+      display: flex;
+    }
+
+    body.is-phone {
+      overflow: hidden;
+      height: 100vh;
+      min-height: 100vh;
+    }
+
+    .phone-blocker-card {
+      max-width: 380px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid rgba(236, 64, 122, 0.35);
+      border-radius: 26px;
+      padding: 2rem 1.5rem;
+      box-shadow: 0 18px 42px rgba(136, 14, 79, 0.18);
+      color: #880e4f;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    /* Full-screen container for stickers (z-index controlled dynamically by mode) */
+    #sticker-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      transition: z-index 0s;
+    }
+
+    #sticker-bg.formation-mode {
+      z-index: 8;
+    }
+
+    /* Individual sticker styling with faster, livelier random motion */
+    .scattered-sticker {
+      position: absolute;
+      user-select: none;
+      filter: drop-shadow(0 6px 14px rgba(173, 20, 87, 0.14));
+      animation: floatRandom var(--float-duration, 2.4s) ease-in-out infinite alternate;
+      animation-delay: var(--float-delay, 0s);
+      will-change: transform, left, top, width, opacity;
+      transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.25s ease;
+    }
+
+    @keyframes floatRandom {
+      0% {
+        transform: translate(-50%, -50%) rotate(var(--rot)) translate(0px, 0px);
+      }
+      100% {
+        transform: translate(-50%, -50%) rotate(calc(var(--rot) + var(--drift-rot, 8deg))) translate(var(--drift-x, 8px), var(--drift-y, -10px));
+      }
+    }
+
+    /* Top-Center Headline */
+    .hero-header {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+      width: max-content;
+      max-width: 92vw;
+    }
+
+    .marathi-headline {
+      display: inline-block;
+      font-size: clamp(1.7rem, 4vw, 2.9rem);
+      font-weight: 800;
+      color: #880e4f;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 0.5rem 1.7rem;
+      border-radius: 999px;
+      border: 1.5px solid rgba(236, 64, 122, 0.28);
+      box-shadow: 0 10px 28px rgba(136, 14, 79, 0.12);
+      line-height: 1.3;
+    }
+
+    /* Centered text column below headline: grows downward cleanly */
+    .mid-note-wrap {
+      position: relative;
+      z-index: 5;
+      padding-top: 112px;
+      display: flex;
+      justify-content: center;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .mid-note {
+      width: min(500px, 84vw);
+      height: auto;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(236, 64, 122, 0.25);
+      border-radius: 22px;
+      padding: 1.2rem 1.35rem;
+      color: #2b2129;
+      font-size: 0.9rem;
+      font-weight: 400;
+      line-height: 1.55;
+      text-align: left;
+      box-shadow: 0 10px 26px rgba(136, 14, 79, 0.1);
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    .mid-note p {
+      margin-bottom: 0.85rem;
+      font-weight: 400;
+    }
+
+    .mid-note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Top-right floating button */
+    .btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 11;
+      padding: 0.75rem 1.4rem;
+      background: #ec407a;
+      color: #ffffff;
+      font-weight: 600;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.92rem;
+      box-shadow: 0 6px 18px rgba(236, 64, 122, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #d81b60;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(216, 27, 96, 0.42);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    /* Scroll cue in top section */
+    .scroll-hint {
+      position: relative;
+      z-index: 5;
+      padding-top: 2rem;
+      text-align: center;
+    }
+
+    .scroll-link {
+      display: inline-block;
+      padding: 0.65rem 1.3rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      color: #880e4f;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid rgba(236, 64, 122, 0.25);
+      box-shadow: 0 6px 18px rgba(136, 14, 79, 0.1);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .scroll-link:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* Lower Password Section */
+    .password-section {
+      position: relative;
+      z-index: 5;
+      min-height: 95vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 1.25rem;
+    }
+
+    .password-card.protected-text {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(236, 64, 122, 0.28);
+      border-radius: 28px;
+      padding: 2.25rem 1.75rem;
+      text-align: center;
+      box-shadow: 0 16px 38px rgba(136, 14, 79, 0.14);
+    }
+
+    .password-title {
+      color: #880e4f;
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .password-subtitle {
+      color: #6a4c5c;
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .password-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .password-input {
+      width: 100%;
+      padding: 0.85rem 1.1rem;
+      border-radius: 14px;
+      border: 1.5px solid #f48fb1;
+      background: #fffafc;
+      color: #4a148c;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .password-input:focus {
+      border-color: #ec407a;
+      box-shadow: 0 0 0 4px rgba(236, 64, 122, 0.15);
+    }
+
+    .unlock-btn {
+      padding: 0.85rem 1.4rem;
+      border: none;
+      border-radius: 14px;
+      background: #ec407a;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(236, 64, 122, 0.32);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .unlock-btn:hover {
+      background: #d81b60;
+      transform: translateY(-2px);
+    }
+
+    .unlock-btn:active {
+      transform: translateY(0);
+    }
+
+    .feedback-msg {
+      min-height: 1.35rem;
+      margin-top: 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #c2185b;
+    }
+
+    @media (max-width: 860px) {
+      .hero-header {
+        top: 14px;
+      }
+      .mid-note-wrap {
+        padding-top: 132px;
+      }
+      .mid-note {
+        padding: 1rem 1.1rem;
+        font-size: 0.86rem;
+      }
+      .btn {
+        top: 82px;
+        right: 16px;
+        padding: 0.65rem 1.15rem;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Phone Device Blocker -->
+  <div id="phone-blocker" class="phone-blocker" role="dialog" aria-modal="true" aria-live="assertive">
+    <div class="phone-blocker-card">
+      Mayuri meri jaan Phone mai mat open karo please apne pc me open karo
+    </div>
+  </div>
+
+  <!-- Background Sticker Layer -->
+  <div id="sticker-bg" aria-hidden="true"></div>
+
+  <!-- Top-Right Rearrange Button -->
+  <button class="btn" onclick="cycleBackgroundMode()">Gulu ispe click kar</button>
+
+  <!-- Top-Center Headline -->
+  <header class="hero-header protected-text">
+    <h1 class="marathi-headline">Welcome Mayuri Dear</h1>
+  </header>
+
+  <!-- Centered Text Column Below Headline (Expands Downward) -->
+  <div class="mid-note-wrap">
+    <div class="mid-note protected-text">
+      <p>I still remember 4 August, subah ke 8:48 baje, jab main tumse pehli baar mila tha. Tum mera wait kar rahi thi, aur starting mein thodi rude lagne ke bawajood, bahut cute bhi lag rahi thi. Tab mujhe bilkul idea nahi tha ki yeh chhoti si mulaqat itni yaadgaar ban jayegi.</p>
+      <p>Love wasn't something I was looking for that morning. Shuruat mein hamari baatein zyada nahi hoti thi. Main conversation aage badhane ki koshish karta, lekin tum aksar topic khatam kar deti thi. Phir bhi, pata nahi kyun, tumse baat karne ka mann karta rehta tha.</p>
+      <p>You probably don't realise ki tumhara ek message ya call aane par main kitna excited ho jata tha. Dheere-dheere hamari baatein badhne lagin, kabhi-kabhi ghanton tak chalti thi. Ghar aakar kaam khatam karna aur phir tumse baat karna meri routine ban gayi thi. Aur haan, zyada tar calls tumhari taraf se hi aate the!</p>
+      <p>Mayuri, agar mujhe us din dobara jaane ka mauka mile, toh main sab kuch bilkul waise hi hone dunga. Wahi 4 August, wahi subah ke 8:48 aur wahi pehli mulaqat. Shayad tumhare liye woh ek normal din raha ho, lekin mere liye uski apni ek alag jagah hai. Aur agar kabhi zindagi dobara shuru karne ka mauka mila, toh main kahani ki shuruaat phir wahi se karna chahunga.</p>
+    </div>
+  </div>
+
+  <!-- Scroll Cue -->
+  <div class="scroll-hint">
+    <a href="#unlock-section" class="scroll-link">Mayuri scroll down for more ↓</a>
+  </div>
+
+  <!-- Lower Password Section -->
+  <section id="unlock-section" class="password-section">
+    <div class="password-card protected-text">
+      <h2 class="password-title">Secret Page</h2>
+      <p class="password-subtitle">mayuri pasword daal ya 1 enter kar</p>
+      <form class="password-form" onsubmit="checkPassword(event)">
+        <input
+          type="password"
+          id="secret-password"
+          class="password-input"
+          placeholder="mayuri pasword daal ya 1 enter kar"
+          autocomplete="off"
+          required
+        >
+        <button type="submit" class="unlock-btn">Open Page</button>
+      </form>
+      <p id="password-feedback" class="feedback-msg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <script>
+    function isPhoneDevice() {
+      const ua = navigator.userAgent || navigator.vendor || '';
+      const mobileRegex = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i;
+      const smallViewport = window.innerWidth <= 768 && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+      return mobileRegex.test(ua) || smallViewport;
+    }
+
+    function enforcePhoneBlock() {
+      if (isPhoneDevice()) {
+        document.body.classList.add('is-phone');
+        return true;
+      } else {
+        document.body.classList.remove('is-phone');
+        return false;
+      }
+    }
+
+    const baseFolder = '';
+
+    const stickerImages = [
+      '1111111111111111111111.png',
+      '22222222222222222222.png',
+      '33333333333.png',
+      '4444444444444.png',
+      'dfjosoifjsoijf.png',
+      'Gemini_Generated_Image_5zab755zab755zab.png',
+      'Gemini_Generated_Image_6qbydj6qbydj6qby.png',
+      'Gemini_Generated_Image_7mtapu7mtapu7mta (1).png',
+      'Gemini_Generated_Image_adyat3adyat3adya.png',
+      'Gemini_Generated_Image_hpez6zhpez6zhpez.png',
+      'Gemini_Generated_Image_osfkytosfkytosfk (1).png',
+      'Gemini_Generated_Image_osfkytosfkytosfk.png',
+      'idsjfoisdjfiosdj.png',
+      'Kawaii Aqua Saree Chibi Sticker (1).png',
+      'pose_01.png',
+      'pose_02.png',
+      'pose_03.png',
+      'pose_04.png',
+      'pose_05.png',
+      'pose_06.png',
+      'pose_07.png',
+      'pose_08.png',
+      'pose_09.png',
+      'pose_10.png',
+      'pose_11.png',
+      'pose_12.png',
+      'pose_13.png',
+      'pose_14.png',
+      'pose_15.png',
+      'slfkjsoilfjsoijfs.png'
+    ].map(file => baseFolder + encodeURIComponent(file));
+
+    // 30 coordinates (x%, y%) forming "A" framed cleanly between top & bottom edges
+    const letterAPoints = [
+      {x: 50, y: 23},
+      {x: 46, y: 30}, {x: 54, y: 30},
+      {x: 42, y: 37}, {x: 58, y: 37},
+      {x: 38, y: 44}, {x: 62, y: 44},
+      {x: 34, y: 51}, {x: 66, y: 51},
+      {x: 30, y: 58}, {x: 70, y: 58},
+      {x: 32, y: 65}, {x: 41, y: 65}, {x: 50, y: 65}, {x: 59, y: 65}, {x: 68, y: 65},
+      {x: 26, y: 72}, {x: 74, y: 72},
+      {x: 22, y: 78}, {x: 78, y: 78},
+      {x: 19, y: 84}, {x: 81, y: 84},
+      {x: 16, y: 89}, {x: 84, y: 89},
+      {x: 36, y: 39}, {x: 64, y: 39},
+      {x: 24, y: 75}, {x: 76, y: 75},
+      {x: 45, y: 65}, {x: 55, y: 65}
+    ];
+
+    // 30 coordinates (x%, y%) forming "M" framed cleanly between top & bottom edges
+    const letterMPoints = [
+      {x: 18, y: 25}, {x: 18, y: 36}, {x: 18, y: 47}, {x: 18, y: 58}, {x: 18, y: 69}, {x: 18, y: 79}, {x: 18, y: 89},
+      {x: 24, y: 34}, {x: 30, y: 43}, {x: 36, y: 52}, {x: 42, y: 61},
+      {x: 50, y: 70},
+      {x: 58, y: 61}, {x: 64, y: 52}, {x: 70, y: 43}, {x: 76, y: 34},
+      {x: 82, y: 25}, {x: 82, y: 36}, {x: 82, y: 47}, {x: 82, y: 58}, {x: 82, y: 69}, {x: 82, y: 79}, {x: 82, y: 89},
+      {x: 18, y: 30}, {x: 18, y: 52}, {x: 18, y: 74},
+      {x: 82, y: 30}, {x: 82, y: 52}, {x: 82, y: 74},
+      {x: 50, y: 59}
+    ];
+
+    // 0 = Default Scatter (behind text), 1 = Letter 'A' (above text), 2 = Letter 'M' (above text)
+    let currentMode = 0;
+    const totalStickers = stickerImages.length;
+    let stickerElements = [];
+
+    function updateStickerLayerDepth() {
+      const bg = document.getElementById('sticker-bg');
+      if (!bg) return;
+      bg.classList.toggle('formation-mode', currentMode !== 0);
+    }
+
+    function checkPassword(event) {
+      event.preventDefault();
+      if (enforcePhoneBlock()) return;
+      const input = document.getElementById('secret-password');
+      const feedback = document.getElementById('password-feedback');
+      const entered = input.value.trim();
+      const allowedPasswords = ['gulu', 'Gulu', 'GULU'];
+
+      if (allowedPasswords.includes(entered)) {
+        feedback.style.color = '#2e7d32';
+        feedback.textContent = 'Password is correct! Opening new page...';
+        const opened = window.open('next.html', '_blank', 'noopener,noreferrer');
+        if (!opened) {
+          window.location.href = 'next.html';
+        }
+        input.value = '';
+      } else {
+        feedback.style.color = '#c2185b';
+        feedback.textContent = 'Abhishek tuje konse naam se bulata hai';
+        input.focus();
+      }
+    }
+
+    function initStickers() {
+      if (enforcePhoneBlock()) return;
+      const container = document.getElementById('sticker-bg');
+      container.innerHTML = '';
+      stickerElements = [];
+
+      const shuffledImages = [...stickerImages].sort(() => Math.random() - 0.5);
+
+      for (let i = 0; i < totalStickers; i++) {
+        const img = document.createElement('img');
+        img.src = shuffledImages[i];
+        img.className = 'scattered-sticker';
+        img.alt = '';
+
+        const duration = (Math.random() * 1.6 + 1.8).toFixed(2) + 's';
+        const delay = (Math.random() * -3).toFixed(2) + 's';
+        const driftX = (Math.floor(Math.random() * 13) - 6) + 'px';
+        const driftY = (Math.floor(Math.random() * 13) - 6) + 'px';
+        const driftRot = (Math.floor(Math.random() * 15) - 7) + 'deg';
+
+        img.style.setProperty('--float-duration', duration);
+        img.style.setProperty('--float-delay', delay);
+        img.style.setProperty('--drift-x', driftX);
+        img.style.setProperty('--drift-y', driftY);
+        img.style.setProperty('--drift-rot', driftRot);
+        img.dataset.targetOpacity = (Math.random() * 0.22 + 0.52).toFixed(2);
+
+        container.appendChild(img);
+        stickerElements.push(img);
+      }
+
+      applyLayout();
+    }
+
+    function cycleBackgroundMode() {
+      if (enforcePhoneBlock()) return;
+      currentMode = (currentMode + 1) % 3;
+      updateStickerLayerDepth();
+      applyLayout();
+    }
+
+    // Prevents stickers from touching any element with .protected-text currently visible in viewport
+    function isTouchingText(xPercent, yPercent, halfStickerPx) {
+      const protectedEls = document.querySelectorAll('.protected-text');
+      const px = (xPercent / 100) * window.innerWidth;
+      const py = (yPercent / 100) * window.innerHeight;
+      const buffer = halfStickerPx + 22;
+
+      for (const el of protectedEls) {
+        const rect = el.getBoundingClientRect();
+        const isOnScreen = rect.bottom > 0 && rect.top < window.innerHeight;
+        if (
+          isOnScreen &&
+          px > rect.left - buffer &&
+          px < rect.right + buffer &&
+          py > rect.top - buffer &&
+          py < rect.bottom + buffer
+        ) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Prevents stickers from overlapping other placed stickers (accounting for size + float drift)
+    function isTouchingOtherSticker(xPercent, yPercent, halfStickerPx, placedStickers) {
+      const px = (xPercent / 100) * window.innerWidth;
+      const py = (yPercent / 100) * window.innerHeight;
+      const minGapPx = 18;
+
+      for (const other of placedStickers) {
+        const ox = (other.xPercent / 100) * window.innerWidth;
+        const oy = (other.yPercent / 100) * window.innerHeight;
+        const dx = Math.abs(px - ox);
+        const dy = Math.abs(py - oy);
+        const requiredDistX = halfStickerPx + other.halfPx + other.driftPad + minGapPx;
+        const requiredDistY = halfStickerPx + other.halfPx + other.driftPad + minGapPx;
+
+        if (dx < requiredDistX && dy < requiredDistY) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function syncStickerVisibilityWithText() {
+      if (currentMode !== 0) return;
+      stickerElements.forEach((img) => {
+        const leftPct = parseFloat(img.dataset.xPercent);
+        const topPct = parseFloat(img.dataset.yPercent);
+        const widthPx = parseFloat(img.dataset.sizePx) || 64;
+        const baseOpacity = parseFloat(img.dataset.targetOpacity) || 0.65;
+
+        if (img.dataset.placed === 'false') {
+          img.style.opacity = '0';
+          return;
+        }
+
+        if (!Number.isNaN(leftPct) && !Number.isNaN(topPct)) {
+          img.style.opacity = isTouchingText(leftPct, topPct, widthPx / 2 + 8) ? '0' : String(baseOpacity);
+        }
+      });
+    }
+
+    function applyLayout() {
+      updateStickerLayerDepth();
+      const isMobile = window.innerWidth < 768;
+
+      if (currentMode === 0) {
+        const cols = isMobile ? 6 : 10;
+        const rows = isMobile ? 9 : 7;
+        const cellWidth = 100 / cols;
+        const cellHeight = 100 / rows;
+
+        const minSize = isMobile ? 40 : 54;
+        const maxSize = isMobile ? 54 : 74;
+        const driftPad = 10;
+
+        // Build candidate slots across cells and shuffle them
+        const candidates = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            for (let attempt = 0; attempt < 4; attempt++) {
+              const cx = (c + 0.5) * cellWidth + (Math.random() - 0.5) * cellWidth * 0.45;
+              const cy = (r + 0.5) * cellHeight + (Math.random() - 0.5) * cellHeight * 0.45;
+              candidates.push({
+                x: Math.max(6, Math.min(94, cx)),
+                y: Math.max(8, Math.min(92, cy))
+              });
+            }
+          }
+        }
+        candidates.sort(() => Math.random() - 0.5);
+
+        const placedStickers = [];
+
+        stickerElements.forEach((img) => {
+          const size = Math.floor(Math.random() * (maxSize - minSize + 1)) + minSize;
+          const halfPx = size / 2;
+          let chosen = null;
+
+          for (const slot of candidates) {
+            if (
+              !isTouchingText(slot.x, slot.y, halfPx + driftPad) &&
+              !isTouchingOtherSticker(slot.x, slot.y, halfPx, placedStickers)
+            ) {
+              chosen = slot;
+              break;
+            }
+          }
+
+          if (chosen) {
+            const rotation = Math.floor(Math.random() * 37) - 18;
+            const opacity = parseFloat(img.dataset.targetOpacity) || 0.65;
+
+            img.dataset.placed = 'true';
+            img.dataset.xPercent = String(chosen.x);
+            img.dataset.yPercent = String(chosen.y);
+            img.dataset.sizePx = String(size);
+
+            img.style.left = `${chosen.x}%`;
+            img.style.top = `${chosen.y}%`;
+            img.style.width = `${size}px`;
+            img.style.opacity = String(opacity);
+            img.style.setProperty('--rot', `${rotation}deg`);
+
+            placedStickers.push({
+              xPercent: chosen.x,
+              yPercent: chosen.y,
+              halfPx,
+              driftPad
+            });
+          } else {
+            // Hide surplus sticker rather than overlapping another sticker or text
+            img.dataset.placed = 'false';
+            img.style.width = `${size}px`;
+            img.style.opacity = '0';
+          }
+        });
+      } else {
+        const points = currentMode === 1 ? letterAPoints : letterMPoints;
+        const charSize = isMobile ? 38 : 60;
+
+        stickerElements.forEach((img, idx) => {
+          const pt = points[idx];
+          const adjustedX = isMobile ? 50 + (pt.x - 50) * 1.2 : pt.x;
+          const tilt = Math.floor(Math.random() * 17) - 8;
+
+          img.dataset.placed = 'true';
+          img.dataset.xPercent = String(adjustedX);
+          img.dataset.yPercent = String(pt.y);
+          img.dataset.sizePx = String(charSize);
+
+          img.style.left = `${adjustedX}%`;
+          img.style.top = `${pt.y}%`;
+          img.style.width = `${charSize}px`;
+          img.style.opacity = '0.9';
+          img.style.setProperty('--rot', `${tilt}deg`);
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!enforcePhoneBlock()) {
+        initStickers();
+      }
+    });
+
+    window.addEventListener('scroll', syncStickerVisibilityWithText, { passive: true });
+
+    let lastWidth = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (enforcePhoneBlock()) return;
+      if (Math.abs(window.innerWidth - lastWidth) > 80) {
+        lastWidth = window.innerWidth;
+        applyLayout();
+      } else {
+        syncStickerVisibilityWithText();
+      }
+    });
+  </script>
+</body>
+</html>
